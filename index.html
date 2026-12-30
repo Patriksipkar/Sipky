@@ -622,9 +622,9 @@
   <script>
     const SUPABASE_URL = 'https://gxsihuuxvtdzadpsasoi.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_i0g80UQTWCDkfK1E_rNl9Q_q9rKLyba';
-    const STORAGE_KEY = 'sipky_app_v22';
+    const STORAGE_KEY = 'sipky_app_v23';
     const CHAMPS_CACHE_KEY = 'sipky_champs_cache_v1';
-    const ROLE_SESSION_KEY = 'sipky_auth_role_v1';
+    const ROLE_STORAGE_KEY = 'sipky_auth_role_v1';
 
     const PASSWORDS = {
       user: 'sipka',
@@ -649,8 +649,8 @@
       return fallbackHashHex(text);
     }
 
-    let currentRole = sessionStorage.getItem(ROLE_SESSION_KEY) || null; // 'user' | 'admin' | null
-    let selectedAuthRole = 'user';
+    let currentRole = localStorage.getItem(ROLE_STORAGE_KEY) || null; // 'user' | 'admin' | null
+    let selectedAuthRole = currentRole || 'user';
 
     function isAdmin() {
       return currentRole === 'admin';
@@ -1749,7 +1749,7 @@
       }
 
       currentRole = selectedAuthRole;
-      sessionStorage.setItem(ROLE_SESSION_KEY, currentRole);
+      try { localStorage.setItem(ROLE_STORAGE_KEY, currentRole); } catch {}
       err.textContent = '';
       document.getElementById('auth-overlay').classList.add('hidden');
       applyRoleUI();
