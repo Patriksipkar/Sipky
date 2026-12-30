@@ -36,6 +36,7 @@
       gap: 8px;
     }
     button { cursor: pointer; touch-action: manipulation; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .hidden { display: none !important; }
 
     /* Úvodní menu */
@@ -48,7 +49,22 @@
       gap: 14px;
       margin-top: 8px;
     }
-    .setup-screen h1 { margin: 0; text-align: center; font-size: 1.5rem; }
+    .setup-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .setup-screen h1 { margin: 0; font-size: 1.5rem; }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--btn);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .role-pill.admin { border-color: var(--accent); color: #bbf7d0; }
+
     .setup-group { display: flex; flex-direction: column; gap: 8px; }
     .setup-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .setup-label { font-size: 0.88rem; font-weight: 700; color: var(--muted); }
@@ -96,6 +112,7 @@
       outline: none;
       width: 100%;
     }
+    .champ-input:disabled, .champ-select:disabled { opacity: 0.65; }
     .champ-input:focus, .champ-select:focus { border-color: var(--accent); }
     .champ-hint { font-size: 0.76rem; color: var(--muted); }
 
@@ -318,13 +335,14 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.86);
+      background: rgba(2, 6, 23, 0.88);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
+    .overlay.auth-layer { z-index: 80; }
     .modal-card {
       background: var(--card);
       border: 2px solid var(--accent);
@@ -339,6 +357,22 @@
       flex-direction: column;
       gap: 12px;
     }
+    .auth-card { max-width: 420px; }
+    .auth-role-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-input {
+      background: var(--bg);
+      border: 1px solid var(--btn);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+      width: 100%;
+      text-align: center;
+    }
+    .auth-input:focus { border-color: var(--accent); }
+    .auth-error { min-height: 20px; font-size: 0.85rem; color: #f87171; font-weight: 700; }
+
     .winner-trophy { font-size: 2.8rem; line-height: 1; }
     .winner-subtitle { font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 800; }
     .winner-name { font-size: 1.9rem; font-weight: 900; margin: 0; word-break: break-word; }
@@ -362,9 +396,34 @@
 </head>
 <body>
 
+  <!-- PŘIHLÁŠENÍ -->
+  <div class="overlay auth-layer" id="auth-overlay">
+    <form class="modal-card auth-card" id="auth-form">
+      <div class="winner-trophy">🔐</div>
+      <div class="winner-subtitle">Přihlášení do aplikace</div>
+      <div class="auth-role-row">
+        <button type="button" class="choice-btn active" id="auth-role-user">
+          Hráč
+        </button>
+        <button type="button" class="choice-btn" id="auth-role-admin">
+          Admin
+        </button>
+      </div>
+      <input type="password" class="auth-input" id="auth-password" placeholder="Zadej heslo" autocomplete="current-password" required />
+      <div class="auth-error" id="auth-error"></div>
+      <button type="submit" class="winner-btn primary">Přihlásit se</button>
+    </form>
+  </div>
+
   <!-- ÚVODNÍ MENU -->
   <div class="setup-screen" id="setup-screen">
-    <h1>🎯 Nastavení hry</h1>
+    <div class="setup-top">
+      <h1>🎯 Nastavení hry</h1>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span class="role-pill" id="role-badge">Role: Hráč</span>
+        <button type="button" class="small-btn" id="btn-switch-role">Změnit roli</button>
+      </div>
+    </div>
 
     <div class="setup-group">
       <div class="setup-label">Režim hry</div>
@@ -386,27 +445,27 @@
           <option value="">— Vyber šampionát —</option>
         </select>
         <button type="button" class="small-btn sky" id="btn-refresh-champs">Načíst</button>
-        <button type="button" class="small-btn accent" id="btn-new-champ">+ Nový šampionát</button>
+        <button type="button" class="small-btn accent admin-only" id="btn-new-champ">+ Nový šampionát</button>
       </div>
       <div class="champ-row">
-        <input type="text" class="champ-input" id="champ-code" placeholder="Kód (např. TURNAJ-1)" maxlength="30" />
+        <input type="text" class="champ-input admin-field" id="champ-code" placeholder="Kód (např. TURNAJ-1)" maxlength="30" />
         <select class="champ-select" id="champ-day"></select>
       </div>
       <div class="champ-row">
-        <input type="text" class="champ-input" id="champ-name" placeholder="Název turnaje (např. Turnaj 1)" maxlength="50" />
+        <input type="text" class="champ-input admin-field" id="champ-name" placeholder="Název turnaje (např. Turnaj 1)" maxlength="50" />
         <button type="button" class="small-btn sky" id="btn-open-lb-menu">Tabulka</button>
       </div>
       <div class="setup-label-row">
         <span class="champ-hint">Počet dnů turnaje (1–10)</span>
         <div class="count-controls">
-          <button type="button" class="count-btn" id="btn-days-minus">−</button>
+          <button type="button" class="count-btn admin-only" id="btn-days-minus">−</button>
           <span class="count-badge" id="setup-days">4</span>
-          <button type="button" class="count-btn" id="btn-days-plus">+</button>
+          <button type="button" class="count-btn admin-only" id="btn-days-plus">+</button>
         </div>
       </div>
       <div class="setup-label-row">
         <span class="champ-hint" id="champ-status-hint">Vyber šampionát nebo vytvoř nový.</span>
-        <div class="champ-actions-row">
+        <div class="champ-actions-row admin-only" id="champ-admin-actions">
           <button type="button" class="small-btn danger" id="btn-reset-champ-menu">Vynulovat</button>
           <button type="button" class="small-btn danger-dark" id="btn-delete-champ-menu">Smazat šampionát</button>
         </div>
@@ -552,9 +611,9 @@
           <tbody id="lb-body"></tbody>
         </table>
       </div>
-      <div class="winner-actions-3">
+      <div class="winner-actions-3" id="lb-actions-row">
         <button type="button" class="winner-btn sky" id="btn-lb-refresh">Obnovit</button>
-        <button type="button" class="winner-btn danger" id="btn-lb-reset">Vynulovat</button>
+        <button type="button" class="winner-btn danger admin-only" id="btn-lb-reset">Vynulovat</button>
         <button type="button" class="winner-btn secondary" id="btn-lb-close">Zavřít</button>
       </div>
     </div>
@@ -563,8 +622,93 @@
   <script>
     const SUPABASE_URL = 'https://gxsihuuxvtdzadpsasoi.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_i0g80UQTWCDkfK1E_rNl9Q_q9rKLyba';
-    const STORAGE_KEY = 'sipky_app_v18';
+    const STORAGE_KEY = 'sipky_app_v21';
     const CHAMPS_CACHE_KEY = 'sipky_champs_cache_v1';
+    const ROLE_SESSION_KEY = 'sipky_auth_role_v1';
+
+    // SHA-256 hashe pro role ("sipka" = user, "terc" = admin)
+    const ROLE_HASHES = {
+      user: '8b2c4e244246677998f881e70d669f06281c5f95f447786773f33769170a9069',
+      admin: '71981036470e48e8177463a2a1e2e2680f813054116f0c9b117761522b3e303f'
+    };
+
+    function fallbackHashHex(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    async function computeDigest(text) {
+      if (window.crypto && crypto.subtle && window.isSecureContext) {
+        const data = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return fallbackHashHex(text);
+    }
+
+    let currentRole = sessionStorage.getItem(ROLE_SESSION_KEY) || null; // 'user' | 'admin' | null
+    let selectedAuthRole = 'user';
+
+    function isAdmin() {
+      return currentRole === 'admin';
+    }
+
+    function renderAuthRoleButtons() {
+      document.getElementById('auth-role-user').classList.toggle('active', selectedAuthRole === 'user');
+      document.getElementById('auth-role-admin').classList.toggle('active', selectedAuthRole === 'admin');
+    }
+
+    function applyRoleUI() {
+      const badge = document.getElementById('role-badge');
+      const adminOnlyEls = document.querySelectorAll('.admin-only');
+      const adminFields = document.querySelectorAll('.admin-field');
+      const lbRow = document.getElementById('lb-actions-row');
+
+      if (isAdmin()) {
+        badge.textContent = 'Role: Admin';
+        badge.classList.add('admin');
+      } else {
+        badge.textContent = 'Role: Hráč';
+        badge.classList.remove('admin');
+      }
+
+      adminOnlyEls.forEach(el => {
+        el.classList.toggle('hidden', !isAdmin());
+        if ('disabled' in el) el.disabled = !isAdmin();
+      });
+
+      adminFields.forEach(el => {
+        el.readOnly = !isAdmin();
+        el.disabled = !isAdmin();
+      });
+
+      if (lbRow) {
+        lbRow.style.gridTemplateColumns = isAdmin() ? '1fr 1fr 1fr' : '1fr 1fr';
+      }
+
+      const hint = document.getElementById('champ-status-hint');
+      if (hint && setupMode === 'champ' && !isAdmin()) {
+        hint.textContent = 'Režim hráče: můžeš vybrat turnaj a uložit výsledek. Úpravy má jen admin.';
+      }
+    }
+
+    function openAuthModal(prefillMessage = '', roleHint = null) {
+      if (roleHint === 'user' || roleHint === 'admin') {
+        selectedAuthRole = roleHint;
+      }
+      renderAuthRoleButtons();
+      const overlay = document.getElementById('auth-overlay');
+      const input = document.getElementById('auth-password');
+      const err = document.getElementById('auth-error');
+      err.textContent = prefillMessage;
+      input.value = '';
+      overlay.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
 
     const DOUBLE_CHECKOUTS = {
       170: ['T20', 'T20', 'Bull'], 167: ['T20', 'T19', 'Bull'], 164: ['T20', 'T18', 'Bull'], 161: ['T20', 'T17', 'Bull'],
@@ -857,6 +1001,7 @@
     }
 
     async function createNewChampionshipInMenu() {
+      if (!isAdmin()) return;
       const hint = document.getElementById('champ-status-hint');
       hint.textContent = 'Zjišťuji další číslo turnaje...';
       await fetchChampionshipsFromSupabase(true);
@@ -886,6 +1031,7 @@
     }
 
     async function resetChampionship(code, statusTargetId) {
+      if (!isAdmin()) return;
       const cleanCode = (code || '').trim().toUpperCase();
       const target = document.getElementById(statusTargetId);
       if (!cleanCode) {
@@ -917,6 +1063,7 @@
     }
 
     async function deleteChampionship(code, statusTargetId) {
+      if (!isAdmin()) return;
       const cleanCode = (code || '').trim().toUpperCase();
       const target = document.getElementById(statusTargetId);
       if (!cleanCode) {
@@ -976,7 +1123,9 @@
       statusEl.textContent = 'Ukládám do Supabase...';
 
       try {
-        await ensureChampionship(code, state.champName);
+        if (isAdmin()) {
+          await ensureChampionship(code, state.champName);
+        }
 
         const ranked = [...state.players].map((p, idx) => ({
           idx,
@@ -1045,6 +1194,7 @@
       overlay.classList.remove('hidden');
       title.textContent = `${activeLeaderboardName} • ${cleanCode || 'BEZ KÓDU'}`;
       body.innerHTML = '';
+      applyRoleUI();
 
       if (!cleanCode) {
         status.textContent = 'Zadej kód turnaje.';
@@ -1174,18 +1324,20 @@
       document.getElementById('setup-sets').textContent = String(setupSetsToWin);
       document.getElementById('setup-legs').textContent = String(setupLegsPerSet);
       renderSetupNames();
+      applyRoleUI();
     }
 
     function startNewGameFromMenu() {
       const cleanedNames = setupNames.map((n, i) => (n || '').trim() || `Hráč ${i + 1}`);
       setupNames = cleanedNames;
-      setupChampCode = (document.getElementById('champ-code').value || 'TURNAJ-1').trim().toUpperCase();
-      setupChampName = (document.getElementById('champ-name').value || 'Turnaj 1').trim();
-      setupChampDay = Math.min(Math.max(Number(document.getElementById('champ-day').value) || 1, 1), setupChampDays);
-
-      if (setupMode === 'champ') {
-        upsertLocalChampionship(setupChampCode, setupChampName, setupChampDays);
+      if (isAdmin()) {
+        setupChampCode = (document.getElementById('champ-code').value || 'TURNAJ-1').trim().toUpperCase();
+        setupChampName = (document.getElementById('champ-name').value || 'Turnaj 1').trim();
+        if (setupMode === 'champ') {
+          upsertLocalChampionship(setupChampCode, setupChampName, setupChampDays);
+        }
       }
+      setupChampDay = Math.min(Math.max(Number(document.getElementById('champ-day').value) || 1, 1), setupChampDays);
 
       history = [];
       nextMult = 1;
@@ -1564,7 +1716,49 @@
       for (let i = 0; i < 3; i++) document.getElementById(`d${i}`).textContent = state.turnDarts[i] ? state.turnDarts[i].label : '-';
     }
 
-    /* Events */
+    /* Auth Events */
+    document.getElementById('auth-role-user').addEventListener('click', () => {
+      selectedAuthRole = 'user';
+      renderAuthRoleButtons();
+      document.getElementById('auth-error').textContent = '';
+      document.getElementById('auth-password').focus();
+    });
+
+    document.getElementById('auth-role-admin').addEventListener('click', () => {
+      selectedAuthRole = 'admin';
+      renderAuthRoleButtons();
+      document.getElementById('auth-error').textContent = '';
+      document.getElementById('auth-password').focus();
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('auth-password');
+      const err = document.getElementById('auth-error');
+      const pw = input.value.trim();
+
+      const actualDigest = await computeDigest(pw);
+      const expectedDigest = ROLE_HASHES[selectedAuthRole];
+
+      if (actualDigest !== expectedDigest) {
+        err.textContent = `Neplatné heslo pro roli ${selectedAuthRole === 'admin' ? 'Admin' : 'Hráč'}.`;
+        input.select();
+        return;
+      }
+
+      currentRole = selectedAuthRole;
+      sessionStorage.setItem(ROLE_SESSION_KEY, currentRole);
+      err.textContent = '';
+      document.getElementById('auth-overlay').classList.add('hidden');
+      applyRoleUI();
+      if (setupMode === 'champ') fetchChampionshipsFromSupabase(true);
+    });
+
+    document.getElementById('btn-switch-role').addEventListener('click', () => {
+      openAuthModal('Vyber roli a zadej heslo.', currentRole || 'user');
+    });
+
+    /* App Events */
     document.getElementById('mode-casual').addEventListener('click', () => { setupMode = 'casual'; renderSetupOptions(); });
     document.getElementById('mode-champ').addEventListener('click', () => {
       setupMode = 'champ';
@@ -1587,8 +1781,8 @@
       document.getElementById('champ-status-hint').textContent = `Vybrán šampionát ${setupChampCode}.`;
     });
 
-    document.getElementById('btn-days-minus').addEventListener('click', () => { if (setupChampDays > 1) { setupChampDays -= 1; renderDaySelect(); } });
-    document.getElementById('btn-days-plus').addEventListener('click', () => { if (setupChampDays < 10) { setupChampDays += 1; renderDaySelect(); } });
+    document.getElementById('btn-days-minus').addEventListener('click', () => { if (isAdmin() && setupChampDays > 1) { setupChampDays -= 1; renderDaySelect(); } });
+    document.getElementById('btn-days-plus').addEventListener('click', () => { if (isAdmin() && setupChampDays < 10) { setupChampDays += 1; renderDaySelect(); } });
     document.getElementById('champ-day').addEventListener('change', (e) => { setupChampDay = Number(e.target.value) || 1; });
 
     document.getElementById('btn-reset-champ-menu').addEventListener('click', () => {
@@ -1636,6 +1830,12 @@
     renderSetupOptions();
     showScreen();
     render();
+    if (currentRole) {
+      document.getElementById('auth-overlay').classList.add('hidden');
+      applyRoleUI();
+    } else {
+      openAuthModal('', 'user');
+    }
   </script>
 </body>
 </html>
