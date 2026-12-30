@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Šipky</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --double: #3b82f6;
+      --triple: #ef4444;
+      --btn: #334155;
+      --btn-hover: #475569;
+      --checkout: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 12px;
+      max-width: 720px;
+      margin-inline: auto;
+      gap: 8px;
+    }
+    button { cursor: pointer; touch-action: manipulation; }
+    .hidden { display: none !important; }
+
+    /* Úvodní menu */
+    .setup-screen {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .setup-screen h1 { margin: 0; text-align: center; font-size: 1.5rem; }
+    .setup-group { display: flex; flex-direction: column; gap: 8px; }
+    .setup-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .setup-label { font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+    .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--btn);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .choice-btn span { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.14);
+      color: #fff;
+    }
+    .choice-btn.active span { color: #bbf7d0; }
+
+    .champ-box {
+      background: var(--bg);
+      border: 1px solid var(--btn);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .champ-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+    .champ-row-3 { display: grid; grid-template-columns: 1.4fr 0.8fr auto; gap: 8px; }
+    .champ-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .champ-input, .champ-select {
+      background: var(--card);
+      border: 1px solid var(--btn);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+    .champ-input:focus, .champ-select:focus { border-color: var(--accent); }
+    .champ-hint { font-size: 0.76rem; color: var(--muted); }
+
+    .format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .format-card {
+      background: var(--bg);
+      border: 1px solid var(--btn);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .format-title { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+
+    .count-controls { display: flex; align-items: center; gap: 8px; }
+    .count-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .count-badge { min-width: 28px; text-align: center; font-weight: 800; font-size: 1rem; }
+
+    .setup-names {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      max-height: 22vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .setup-name-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--btn);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .setup-name-item input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .setup-remove-btn { background: transparent; border: none; color: var(--muted); font-size: 1rem; padding: 0 4px; }
+
+    .start-btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Herní obrazovka */
+    .game-screen { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header h1 { font-size: 1rem; margin: 0; }
+    .header-sub { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .small-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .small-btn.accent { background: #15803d; }
+    .small-btn.sky { background: #0369a1; }
+    .small-btn.danger { background: var(--danger); color: #fff; }
+    .small-btn.danger-dark { background: var(--danger-dark); color: #fff; }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      max-height: 33vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .player {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 8px;
+      border: 2px solid transparent;
+      text-align: center;
+      position: relative;
+    }
+    .player.active { border-color: var(--accent); }
+    .p-starter-badge {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-bottom: 2px;
+    }
+    .p-name-input {
+      width: 100%;
+      max-width: 120px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 2px 4px;
+    }
+    .p-name-input:focus {
+      outline: none;
+      background: #0f172a;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .remove-p {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 0 4px;
+    }
+    .p-score { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 2px 0; }
+    .p-sets-legs { font-size: 0.72rem; font-weight: 700; color: #38bdf8; margin-bottom: 2px; }
+    .p-avg { font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+    .p-last-darts { display: flex; justify-content: center; gap: 4px; }
+    .p-dart-pill {
+      background: var(--btn);
+      border-radius: 5px;
+      padding: 2px 6px;
+      min-width: 32px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .turn-bar {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .darts-pills { display: flex; gap: 6px; }
+    .pill { background: var(--btn); padding: 4px 8px; border-radius: 6px; min-width: 44px; text-align: center; font-weight: 700; }
+
+    .checkout-box {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .checkout-box.show { display: flex; }
+    .checkout-label { color: var(--checkout); font-weight: 700; white-space: nowrap; }
+    .checkout-combo { color: #f8fafc; font-weight: 800; letter-spacing: 0.3px; text-align: right; }
+
+    .status { text-align: center; min-height: 20px; font-size: 0.85rem; color: #facc15; font-weight: 600; }
+
+    .mult-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .mult-btn {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 13px 6px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--card);
+    }
+    .double-btn { border-color: var(--double); color: #93c5fd; }
+    .triple-btn { border-color: var(--triple); color: #fca5a5; }
+    .double-btn.active { background: var(--double); color: #fff; }
+    .triple-btn.active { background: var(--triple); color: #fff; }
+    .undo-btn { background: #d97706; color: #fff; border: none; }
+
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .num-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 13px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .num-btn:active { background: var(--btn-hover); transform: scale(0.97); }
+
+    .bull-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+    .bull-btn { background: #b91c1c; color: var(--text); border: none; border-radius: 10px; padding: 13px 8px; font-size: 1rem; font-weight: 700; }
+    .miss-btn { background: #475569; color: var(--text); border: none; border-radius: 10px; padding: 13px 8px; font-size: 1rem; font-weight: 700; }
+
+    /* Modály */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 24px 18px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .winner-trophy { font-size: 2.8rem; line-height: 1; }
+    .winner-subtitle { font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 800; }
+    .winner-name { font-size: 1.9rem; font-weight: 900; margin: 0; word-break: break-word; }
+    .winner-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .winner-stat { background: var(--bg); border-radius: 12px; padding: 12px 8px; }
+    .winner-stat-val { font-size: 1.45rem; font-weight: 800; color: #fff; }
+    .winner-stat-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .winner-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .winner-actions-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .winner-btn { border: none; border-radius: 12px; padding: 13px 10px; font-size: 0.94rem; font-weight: 800; }
+    .winner-btn.primary { background: var(--accent); color: #052e16; }
+    .winner-btn.sky { background: #0284c7; color: #fff; }
+    .winner-btn.secondary { background: var(--btn); color: var(--text); }
+    .winner-btn.danger { background: var(--danger); color: #fff; }
+
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    .lb-table th, .lb-table td { padding: 8px 6px; border-bottom: 1px solid var(--btn); }
+    .lb-table th { color: var(--muted); font-size: 0.76rem; }
+    .lb-status { font-size: 0.82rem; color: #fde047; min-height: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- ÚVODNÍ MENU -->
+  <div class="setup-screen" id="setup-screen">
+    <h1>🎯 Nastavení hry</h1>
+
+    <div class="setup-group">
+      <div class="setup-label">Režim hry</div>
+      <div class="choice-row">
+        <button type="button" class="choice-btn active" id="mode-casual">
+          Rychlá hra
+          <span>Lokálně v zařízení</span>
+        </button>
+        <button type="button" class="choice-btn" id="mode-champ">
+          Hospodský šampionát
+          <span>Více turnajů • Online</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="champ-box hidden" id="champ-box">
+      <div class="champ-row-3">
+        <select class="champ-select" id="champ-list" title="Vyber uložený šampionát">
+          <option value="">— Vyber šampionát —</option>
+        </select>
+        <button type="button" class="small-btn sky" id="btn-refresh-champs">Načíst</button>
+        <button type="button" class="small-btn accent" id="btn-new-champ">+ Nový šampionát</button>
+      </div>
+      <div class="champ-row">
+        <input type="text" class="champ-input" id="champ-code" placeholder="Kód (např. TURNAJ-1)" maxlength="30" />
+        <select class="champ-select" id="champ-day"></select>
+      </div>
+      <div class="champ-row">
+        <input type="text" class="champ-input" id="champ-name" placeholder="Název turnaje (např. Turnaj 1)" maxlength="50" />
+        <button type="button" class="small-btn sky" id="btn-open-lb-menu">Tabulka</button>
+      </div>
+      <div class="setup-label-row">
+        <span class="champ-hint">Počet dnů turnaje (1–10)</span>
+        <div class="count-controls">
+          <button type="button" class="count-btn" id="btn-days-minus">−</button>
+          <span class="count-badge" id="setup-days">4</span>
+          <button type="button" class="count-btn" id="btn-days-plus">+</button>
+        </div>
+      </div>
+      <div class="setup-label-row">
+        <span class="champ-hint" id="champ-status-hint">Vyber šampionát nebo vytvoř nový.</span>
+        <div class="champ-actions-row">
+          <button type="button" class="small-btn danger" id="btn-reset-champ-menu">Vynulovat</button>
+          <button type="button" class="small-btn danger-dark" id="btn-delete-champ-menu">Smazat šampionát</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">Startovní skóre</div>
+      <div class="choice-row">
+        <button type="button" class="choice-btn" id="opt-301">301<span>Rychlejší hra</span></button>
+        <button type="button" class="choice-btn active" id="opt-501">501<span>Klasická hra</span></button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">Způsob ukončení</div>
+      <div class="choice-row">
+        <button type="button" class="choice-btn active" id="opt-double-out">S doublem<span>Double Out</span></button>
+        <button type="button" class="choice-btn" id="opt-straight-out">Bez doublu<span>Straight Out</span></button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">Formát zápasu (první do cíle)</div>
+      <div class="format-grid">
+        <div class="format-card">
+          <div class="format-title">Sety k výhře</div>
+          <div class="count-controls">
+            <button type="button" class="count-btn" id="btn-sets-minus">−</button>
+            <span class="count-badge" id="setup-sets">1</span>
+            <button type="button" class="count-btn" id="btn-sets-plus">+</button>
+          </div>
+        </div>
+        <div class="format-card">
+          <div class="format-title">Legy v setu</div>
+          <div class="count-controls">
+            <button type="button" class="count-btn" id="btn-legs-minus">−</button>
+            <span class="count-badge" id="setup-legs">3</span>
+            <button type="button" class="count-btn" id="btn-legs-plus">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label-row">
+        <div class="setup-label">Hráči a jména</div>
+        <div class="count-controls">
+          <button type="button" class="count-btn" id="btn-setup-minus">−</button>
+          <span class="count-badge" id="setup-count">2</span>
+          <button type="button" class="count-btn" id="btn-setup-plus">+</button>
+        </div>
+      </div>
+      <div class="setup-names" id="setup-names"></div>
+    </div>
+
+    <button type="button" class="start-btn" id="btn-start-game">Hrát</button>
+  </div>
+
+  <!-- HERNÍ OBRAZOVKA -->
+  <div class="game-screen hidden" id="game-screen">
+    <div class="header">
+      <div class="header-left">
+        <h1 id="game-title">Šipky 501</h1>
+        <div class="header-sub" id="game-format-sub">Leg 1 • Na 1 set • 3 legy v setu</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="small-btn sky hidden" id="btn-open-lb-game">Tabulka</button>
+        <button type="button" class="small-btn accent" id="btn-add-player">+ Hráč</button>
+        <button type="button" class="small-btn" id="btn-reset">Nová hra</button>
+        <button type="button" class="small-btn" id="btn-menu">Menu</button>
+      </div>
+    </div>
+
+    <div class="players" id="players"></div>
+
+    <div class="turn-bar">
+      <span id="turn-label">Na tahu: Hráč 1</span>
+      <div class="darts-pills">
+        <div class="pill" id="d0">-</div>
+        <div class="pill" id="d1">-</div>
+        <div class="pill" id="d2">-</div>
+      </div>
+    </div>
+
+    <div class="checkout-box" id="checkout-box">
+      <span class="checkout-label" id="checkout-label">Checkout:</span>
+      <span class="checkout-combo" id="checkout-combo">-</span>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="mult-row">
+      <button type="button" class="mult-btn double-btn" id="btn-double">DOUBLE</button>
+      <button type="button" class="mult-btn triple-btn" id="btn-triple">TRIPLE</button>
+      <button type="button" class="mult-btn undo-btn" id="btn-undo">↩ Zpět</button>
+    </div>
+
+    <div class="num-grid" id="num-grid"></div>
+
+    <div class="bull-row">
+      <button type="button" class="bull-btn" id="btn-25">25 (Bull)</button>
+      <button type="button" class="miss-btn" id="btn-0">0 (MISS)</button>
+    </div>
+  </div>
+
+  <!-- VÍTĚZNÁ OBRAZOVKA / KONEC LEGU -->
+  <div class="overlay hidden" id="winner-overlay">
+    <div class="modal-card">
+      <div class="winner-trophy" id="winner-trophy">🏆</div>
+      <div class="winner-subtitle" id="winner-subtitle">Vítěz zápasu</div>
+      <h2 class="winner-name" id="winner-name">Hráč 1</h2>
+      <div class="winner-stats">
+        <div class="winner-stat">
+          <div class="winner-stat-val" id="winner-avg">0.0</div>
+          <div class="winner-stat-lbl">Průměr (3 šipky)</div>
+        </div>
+        <div class="winner-stat">
+          <div class="winner-stat-val" id="winner-right-val">0</div>
+          <div class="winner-stat-lbl" id="winner-right-lbl">Celkem šipek</div>
+        </div>
+      </div>
+      <div class="lb-status" id="save-champ-status"></div>
+      <div class="winner-actions" id="champ-save-row">
+        <button type="button" class="winner-btn sky" id="btn-save-champ">Uložit do turnaje</button>
+        <button type="button" class="winner-btn secondary" id="btn-winner-lb">Tabulka</button>
+      </div>
+      <div class="winner-actions">
+        <button type="button" class="winner-btn primary" id="btn-winner-again">Hrát znovu</button>
+        <button type="button" class="winner-btn secondary" id="btn-winner-menu">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABULKA ŠAMPIONÁTU -->
+  <div class="overlay hidden" id="lb-overlay">
+    <div class="modal-card">
+      <div class="winner-subtitle" id="lb-title">Hospodský šampionát</div>
+      <div class="lb-status" id="lb-status">Načítám...</div>
+      <div style="overflow-x:auto;">
+        <table class="lb-table">
+          <thead id="lb-head"></thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+      <div class="winner-actions-3">
+        <button type="button" class="winner-btn sky" id="btn-lb-refresh">Obnovit</button>
+        <button type="button" class="winner-btn danger" id="btn-lb-reset">Vynulovat</button>
+        <button type="button" class="winner-btn secondary" id="btn-lb-close">Zavřít</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://gxsihuuxvtdzadpsasoi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_i0g80UQTWCDkfK1E_rNl9Q_q9rKLyba';
+    const STORAGE_KEY = 'sipky_app_v18';
+    const CHAMPS_CACHE_KEY = 'sipky_champs_cache_v1';
+
+    const DOUBLE_CHECKOUTS = {
+      170: ['T20', 'T20', 'Bull'], 167: ['T20', 'T19', 'Bull'], 164: ['T20', 'T18', 'Bull'], 161: ['T20', 'T17', 'Bull'],
+      160: ['T20', 'T20', 'D20'], 158: ['T20', 'T20', 'D19'], 157: ['T20', 'T19', 'D20'], 156: ['T20', 'T20', 'D18'],
+      155: ['T20', 'T19', 'D19'], 154: ['T20', 'T18', 'D20'], 153: ['T20', 'T19', 'D18'], 152: ['T20', 'T20', 'D16'],
+      151: ['T20', 'T17', 'D20'], 150: ['T20', 'T18', 'D18'], 149: ['T20', 'T19', 'D16'], 148: ['T20', 'T16', 'D20'],
+      147: ['T20', 'T17', 'D18'], 146: ['T20', 'T18', 'D16'], 145: ['T20', 'T15', 'D20'], 144: ['T20', 'T20', 'D12'],
+      143: ['T20', 'T17', 'D16'], 142: ['T20', 'T14', 'D20'], 141: ['T20', 'T19', 'D12'], 140: ['T20', 'T20', 'D10'],
+      139: ['T19', 'T14', 'D20'], 138: ['T20', 'T18', 'D12'], 137: ['T19', 'T16', 'D16'], 136: ['T20', 'T20', 'D8'],
+      135: ['T20', 'T17', 'D12'], 134: ['T20', 'T14', 'D16'], 133: ['T20', 'T19', 'D8'], 132: ['T20', 'T16', 'D12'],
+      131: ['T20', 'T13', 'D16'], 130: ['T20', 'T20', 'D5'], 129: ['T19', 'T16', 'D12'], 128: ['T18', 'T14', 'D16'],
+      127: ['T20', 'T17', 'D8'], 126: ['T19', 'T19', 'D6'], 125: ['25', 'T20', 'D20'], 124: ['T20', 'T16', 'D8'],
+      123: ['T19', 'T16', 'D9'], 122: ['T18', 'T20', 'D4'], 121: ['T17', 'T10', 'D20'], 120: ['T20', '20', 'D20'],
+      119: ['T19', '10', 'D16'], 118: ['T20', '18', 'D20'], 117: ['T20', '17', 'D20'], 116: ['T20', '16', 'D20'],
+      115: ['T20', '15', 'D20'], 114: ['T20', '14', 'D20'], 113: ['T20', '13', 'D20'], 112: ['T20', '12', 'D20'],
+      111: ['T20', '19', 'D16'], 110: ['T20', '18', 'D16'], 109: ['T20', '17', 'D16'], 108: ['T20', '16', 'D16'],
+      107: ['T19', '18', 'D16'], 106: ['T20', '14', 'D16'], 105: ['T20', '13', 'D16'], 104: ['T18', '18', 'D16'],
+      103: ['T20', '3', 'D20'], 102: ['T20', '10', 'D16'], 101: ['T17', '10', 'D20'], 100: ['T20', 'D20'],
+      99: ['T19', '10', 'D16'], 98: ['T20', 'D19'], 97: ['T19', 'D20'], 96: ['T20', 'D18'], 95: ['T19', 'D19'],
+      94: ['T18', 'D20'], 93: ['T19', 'D18'], 92: ['T20', 'D16'], 91: ['T17', 'D20'], 90: ['T20', 'D15'],
+      89: ['T19', 'D16'], 88: ['T16', 'D20'], 87: ['T17', 'D18'], 86: ['T18', 'D16'], 85: ['T15', 'D20'],
+      84: ['T20', 'D12'], 83: ['T17', 'D16'], 82: ['T14', 'D20'], 81: ['T19', 'D12'], 80: ['T20', 'D10'],
+      79: ['T13', 'D20'], 78: ['T18', 'D12'], 77: ['T19', 'D10'], 76: ['T20', 'D8'], 75: ['T17', 'D12'],
+      74: ['T14', 'D16'], 73: ['T19', 'D8'], 72: ['T16', 'D12'], 71: ['T13', 'D16'], 70: ['T18', 'D8'],
+      69: ['T15', 'D12'], 68: ['T20', 'D4'], 67: ['T17', 'D8'], 66: ['T10', 'D18'], 65: ['25', 'D20'],
+      64: ['T16', 'D8'], 63: ['T13', 'D12'], 62: ['T10', 'D16'], 61: ['25', 'D18'], 60: ['20', 'D20'],
+      59: ['19', 'D20'], 58: ['18', 'D20'], 57: ['17', 'D20'], 56: ['16', 'D20'], 55: ['15', 'D20'],
+      54: ['14', 'D20'], 53: ['13', 'D20'], 52: ['20', 'D16'], 51: ['19', 'D16'], 50: ['Bull'],
+      49: ['17', 'D16'], 48: ['16', 'D16'], 47: ['15', 'D16'], 46: ['14', 'D16'], 45: ['13', 'D16'],
+      44: ['12', 'D16'], 43: ['11', 'D16'], 42: ['10', 'D16'], 41: ['9', 'D16'], 40: ['D20'],
+      39: ['7', 'D16'], 38: ['D19'], 37: ['5', 'D16'], 36: ['D18'], 35: ['3', 'D16'], 34: ['D17'],
+      33: ['1', 'D16'], 32: ['D16'], 31: ['15', 'D8'], 30: ['D15'], 29: ['13', 'D8'], 28: ['D14'],
+      27: ['11', 'D8'], 26: ['D13'], 25: ['9', 'D8'], 24: ['D12'], 23: ['7', 'D8'], 22: ['D11'],
+      21: ['5', 'D8'], 20: ['D10'], 19: ['3', 'D8'], 18: ['D9'], 17: ['1', 'D8'], 16: ['D8'],
+      15: ['7', 'D4'], 14: ['D7'], 13: ['5', 'D4'], 12: ['D6'], 11: ['3', 'D4'], 10: ['D5'],
+      9: ['1', 'D4'], 8: ['D4'], 7: ['3', 'D2'], 6: ['D3'], 5: ['1', 'D2'], 4: ['D2'], 3: ['1', 'D1'], 2: ['D1']
+    };
+
+    function buildAllHits() {
+      const hits = [];
+      for (let i = 1; i <= 20; i++) hits.push({ label: String(i), val: i });
+      hits.push({ label: '25', val: 25 });
+      for (let i = 1; i <= 20; i++) hits.push({ label: `D${i}`, val: i * 2 });
+      hits.push({ label: 'Bull', val: 50 });
+      for (let i = 1; i <= 20; i++) hits.push({ label: `T${i}`, val: i * 3 });
+      return hits;
+    }
+    const ALL_HITS = buildAllHits();
+
+    function getStraightCheckout(score, maxDarts) {
+      if (score <= 0 || score > 180) return null;
+      for (const h1 of ALL_HITS) if (h1.val === score) return [h1.label];
+      if (maxDarts < 2) return null;
+      const desc = [...ALL_HITS].reverse();
+      for (const h1 of desc) {
+        const rem = score - h1.val;
+        if (rem <= 0) continue;
+        const h2 = ALL_HITS.find(h => h.val === rem);
+        if (h2) return [h1.label, h2.label];
+      }
+      if (maxDarts < 3) return null;
+      for (const h1 of desc) {
+        const rem1 = score - h1.val;
+        if (rem1 <= 0 || rem1 > 120) continue;
+        for (const h2 of desc) {
+          const rem2 = rem1 - h2.val;
+          if (rem2 <= 0) continue;
+          const h3 = ALL_HITS.find(h => h.val === rem2);
+          if (h3) return [h1.label, h2.label, h3.label];
+        }
+      }
+      return null;
+    }
+
+    function clampDays(v) { return Math.min(Math.max(Number(v) || 4, 1), 10); }
+
+    let nextMult = 1;
+    let state = loadState();
+    let history = [];
+    let matchSavedToChamp = false;
+    let knownChampionships = loadCachedChampionships();
+    let activeLeaderboardCode = '';
+    let activeLeaderboardName = '';
+    let activeLeaderboardDays = 4;
+
+    let setupMode = state.mode || 'casual';
+    let setupChampCode = state.champCode || 'TURNAJ-1';
+    let setupChampName = state.champName || 'Turnaj 1';
+    let setupChampDays = clampDays(state.champDays || 4);
+    let setupChampDay = Math.min(Math.max(Number(state.champDay) || 1, 1), setupChampDays);
+    let setupScore = state.startScore || 501;
+    let setupDoubleOut = state.doubleOut !== false;
+    let setupSetsToWin = state.setsToWin || 1;
+    let setupLegsPerSet = state.legsPerSet || 3;
+    let setupNames = state.players.map((p, i) => p.name || `Hráč ${i + 1}`);
+
+    function randomStarterIndex(count) { return Math.floor(Math.random() * count); }
+
+    function makePlayer(idx, startScore, name) {
+      return { name: name || `Hráč ${idx + 1}`, score: startScore, darts: 0, scored: 0, legs: 0, sets: 0, lastThreeDarts: [] };
+    }
+
+    function defaultState(opts = {}) {
+      const startScore = opts.startScore || 501;
+      const doubleOut = opts.doubleOut !== false;
+      const setsToWin = opts.setsToWin || 1;
+      const legsPerSet = opts.legsPerSet || 3;
+      const champDays = clampDays(opts.champDays || 4);
+      const champDay = Math.min(Math.max(Number(opts.champDay) || 1, 1), champDays);
+      const names = opts.names || ['Hráč 1', 'Hráč 2'];
+      const legStarter = names.length ? ((opts.legStarter || 0) % names.length) : 0;
+      return {
+        inGame: false,
+        mode: opts.mode || 'casual',
+        champCode: opts.champCode || 'TURNAJ-1',
+        champName: opts.champName || 'Turnaj 1',
+        champDays,
+        champDay,
+        startScore,
+        doubleOut,
+        setsToWin,
+        legsPerSet,
+        legNumber: 1,
+        active: legStarter,
+        legStarter,
+        players: names.map((n, i) => makePlayer(i, startScore, n)),
+        turnStartScore: startScore,
+        turnDarts: [],
+        winner: null,
+        legWinner: null,
+        legWonSet: false,
+        message: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.players) || parsed.players.length < 2) return defaultState();
+        const startScore = parsed.startScore === 301 ? 301 : 501;
+        const champDays = clampDays(parsed.champDays || 4);
+        const champDay = Math.min(Math.max(Number(parsed.champDay) || 1, 1), champDays);
+        const safeStarter = Math.min(Math.max(parsed.legStarter || 0, 0), parsed.players.length - 1);
+        return {
+          inGame: Boolean(parsed.inGame),
+          mode: parsed.mode === 'champ' ? 'champ' : 'casual',
+          champCode: typeof parsed.champCode === 'string' ? parsed.champCode : 'TURNAJ-1',
+          champName: typeof parsed.champName === 'string' ? parsed.champName : 'Turnaj 1',
+          champDays,
+          champDay,
+          startScore,
+          doubleOut: parsed.doubleOut !== false,
+          setsToWin: Math.max(1, Number(parsed.setsToWin) || 1),
+          legsPerSet: Math.max(1, Number(parsed.legsPerSet) || 3),
+          legNumber: Math.max(1, Number(parsed.legNumber) || 1),
+          active: Math.min(Math.max(parsed.active || 0, 0), parsed.players.length - 1),
+          legStarter: safeStarter,
+          players: parsed.players.map((p, i) => ({
+            name: typeof p?.name === 'string' && p.name.trim() ? p.name : `Hráč ${i + 1}`,
+            score: typeof p?.score === 'number' ? p.score : startScore,
+            darts: typeof p?.darts === 'number' ? p.darts : 0,
+            scored: typeof p?.scored === 'number' ? p.scored : 0,
+            legs: typeof p?.legs === 'number' ? p.legs : 0,
+            sets: typeof p?.sets === 'number' ? p.sets : 0,
+            lastThreeDarts: Array.isArray(p?.lastThreeDarts) ? p.lastThreeDarts.slice(-3) : []
+          })),
+          turnStartScore: typeof parsed.turnStartScore === 'number' ? parsed.turnStartScore : startScore,
+          turnDarts: Array.isArray(parsed.turnDarts) ? parsed.turnDarts.slice(0, 3) : [],
+          winner: typeof parsed.winner === 'number' ? parsed.winner : null,
+          legWinner: typeof parsed.legWinner === 'number' ? parsed.legWinner : null,
+          legWonSet: Boolean(parsed.legWonSet),
+          message: typeof parsed.message === 'string' ? parsed.message : ''
+        };
+      } catch { return defaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function loadCachedChampionships() {
+      try {
+        const raw = localStorage.getItem(CHAMPS_CACHE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function saveCachedChampionships(list) {
+      try { localStorage.setItem(CHAMPS_CACHE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function upsertLocalChampionship(code, name, days) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+      const map = new Map(knownChampionships.map(c => [c.code, c]));
+      const prev = map.get(cleanCode);
+      map.set(cleanCode, {
+        code: cleanCode,
+        name: (name || prev?.name || cleanCode).trim(),
+        days: clampDays(days || prev?.days || 4)
+      });
+      knownChampionships = [...map.values()].sort((a, b) => a.code.localeCompare(b.code, 'cs'));
+      saveCachedChampionships(knownChampionships);
+      renderChampSelect();
+    }
+
+    function removeLocalChampionship(code) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      knownChampionships = knownChampionships.filter(c => c.code !== cleanCode);
+      saveCachedChampionships(knownChampionships);
+      renderChampSelect();
+    }
+
+    /* Supabase REST */
+    function sbHeaders(extra = {}) {
+      const headers = {
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+      if (SUPABASE_KEY.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+      }
+      return headers;
+    }
+
+    async function readSbError(res, fallback) {
+      try {
+        const data = await res.json();
+        return data?.message || data?.error || `${fallback} (${res.status})`;
+      } catch {
+        return `${fallback} (${res.status})`;
+      }
+    }
+
+    async function ensureChampionship(code, name) {
+      const cleanCode = code.trim().toUpperCase();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/championships?on_conflict=code`, {
+        method: 'POST',
+        headers: sbHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+        body: JSON.stringify([{ code: cleanCode, name: (name || cleanCode).trim(), updated_at: new Date().toISOString() }])
+      });
+      if (!res.ok) throw new Error(await readSbError(res, 'Chyba turnaje'));
+      upsertLocalChampionship(cleanCode, name, setupChampDays);
+      return cleanCode;
+    }
+
+    async function fetchChampionshipsFromSupabase(silent = false) {
+      const hint = document.getElementById('champ-status-hint');
+      if (!silent) hint.textContent = 'Načítám seznam šampionátů...';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/championships?select=code,name&order=updated_at.desc`, {
+          headers: sbHeaders()
+        });
+        if (!res.ok) throw new Error(await readSbError(res, 'HTTP'));
+        const rows = await res.json();
+        const map = new Map(knownChampionships.map(c => [c.code, c]));
+        for (const r of rows) {
+          const code = String(r.code || '').trim().toUpperCase();
+          if (!code) continue;
+          const prev = map.get(code);
+          map.set(code, { code, name: (r.name || prev?.name || code).trim(), days: prev?.days || 4 });
+        }
+        knownChampionships = [...map.values()].sort((a, b) => a.code.localeCompare(b.code, 'cs'));
+        saveCachedChampionships(knownChampionships);
+        renderChampSelect();
+        if (!silent) hint.textContent = `Načteno šampionátů: ${knownChampionships.length}`;
+      } catch (err) {
+        if (!silent) hint.textContent = `Seznam se nepodařilo načíst: ${err.message}`;
+      }
+    }
+
+    function getNextTurnajNumber() {
+      let maxNum = 0;
+      const re = /^turnaj[\s_-]*(\d+)$/i;
+
+      for (const c of knownChampionships) {
+        for (const candidate of [c.name, c.code]) {
+          const m = String(candidate || '').trim().match(re);
+          if (m) {
+            const n = Number(m[1]);
+            if (n > maxNum) maxNum = n;
+          }
+        }
+      }
+      return maxNum + 1;
+    }
+
+    async function createNewChampionshipInMenu() {
+      const hint = document.getElementById('champ-status-hint');
+      hint.textContent = 'Zjišťuji další číslo turnaje...';
+      await fetchChampionshipsFromSupabase(true);
+
+      const nextNum = getNextTurnajNumber();
+      const newName = `Turnaj ${nextNum}`;
+      let newCode = `TURNAJ-${nextNum}`;
+
+      const existingCodes = new Set(knownChampionships.map(c => c.code.toUpperCase()));
+      let codeNum = nextNum;
+      while (existingCodes.has(newCode)) {
+        codeNum += 1;
+        newCode = `TURNAJ-${codeNum}`;
+      }
+
+      setupChampCode = newCode;
+      setupChampName = newName;
+      setupChampDays = 3;
+      setupChampDay = 1;
+
+      document.getElementById('champ-code').value = setupChampCode;
+      document.getElementById('champ-name').value = setupChampName;
+      renderDaySelect();
+      upsertLocalChampionship(setupChampCode, setupChampName, setupChampDays);
+      document.getElementById('champ-list').value = setupChampCode;
+      hint.textContent = `Připraven ${setupChampName} (${setupChampCode}, ${setupChampDays} dny).`;
+    }
+
+    async function resetChampionship(code, statusTargetId) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      const target = document.getElementById(statusTargetId);
+      if (!cleanCode) {
+        if (target) target.textContent = 'Nejdřív vyber nebo zadej kód šampionátu.';
+        return;
+      }
+      const ok1 = confirm(`Opravdu chceš vynulovat šampionát ${cleanCode}? Smažou se všechny uložené výsledky ze všech dnů.`);
+      if (!ok1) return;
+      const ok2 = confirm(`Poslední potvrzení: nenávratně smazat výsledky turnaje ${cleanCode}?`);
+      if (!ok2) return;
+
+      if (target) target.textContent = `Mažu výsledky turnaje ${cleanCode}...`;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/championship_scores?championship_code=eq.${encodeURIComponent(cleanCode)}`,
+          { method: 'DELETE', headers: sbHeaders({ Prefer: 'return=representation' }) }
+        );
+        if (!res.ok) throw new Error(await readSbError(res, 'Chyba mazání'));
+        matchSavedToChamp = false;
+        const saveBtn = document.getElementById('btn-save-champ');
+        if (saveBtn) saveBtn.disabled = false;
+        if (target) target.textContent = `Šampionát ${cleanCode} byl vynulován.`;
+        if (statusTargetId === 'lb-status') {
+          await openLeaderboard(cleanCode, activeLeaderboardName, activeLeaderboardDays);
+        }
+      } catch (err) {
+        if (target) target.textContent = `Nepodařilo se vynulovat: ${err.message}`;
+      }
+    }
+
+    async function deleteChampionship(code, statusTargetId) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      const target = document.getElementById(statusTargetId);
+      if (!cleanCode) {
+        if (target) target.textContent = 'Nejdřív vyber nebo zadej kód šampionátu ke smazání.';
+        return;
+      }
+      const ok1 = confirm(`Opravdu chceš trvale SMAZAT celý šampionát ${cleanCode} včetně všech výsledků?`);
+      if (!ok1) return;
+      const ok2 = confirm(`Poslední potvrzení: šampionát ${cleanCode} zmizí ze seznamu i ze Supabase.`);
+      if (!ok2) return;
+
+      if (target) target.textContent = `Mažu šampionát ${cleanCode}...`;
+      try {
+        const scoresRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/championship_scores?championship_code=eq.${encodeURIComponent(cleanCode)}`,
+          { method: 'DELETE', headers: sbHeaders({ Prefer: 'return=representation' }) }
+        );
+        if (!scoresRes.ok) throw new Error(await readSbError(scoresRes, 'Chyba mazání výsledků'));
+
+        const champRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/championships?code=eq.${encodeURIComponent(cleanCode)}`,
+          { method: 'DELETE', headers: sbHeaders({ Prefer: 'return=representation' }) }
+        );
+        if (!champRes.ok) throw new Error(await readSbError(champRes, 'Chyba mazání šampionátu'));
+
+        removeLocalChampionship(cleanCode);
+        if (state.champCode === cleanCode) {
+          state.champCode = '';
+          state.champName = '';
+          saveState();
+        }
+        const nextChamp = knownChampionships[0] || null;
+        setupChampCode = nextChamp ? nextChamp.code : '';
+        setupChampName = nextChamp ? nextChamp.name : '';
+        setupChampDays = nextChamp ? clampDays(nextChamp.days) : 4;
+        setupChampDay = 1;
+        document.getElementById('champ-code').value = setupChampCode;
+        document.getElementById('champ-name').value = setupChampName;
+        renderDaySelect();
+        matchSavedToChamp = false;
+        const saveBtn = document.getElementById('btn-save-champ');
+        if (saveBtn) saveBtn.disabled = false;
+        if (target) target.textContent = `Šampionát ${cleanCode} byl smazán.`;
+        if (statusTargetId === 'lb-status') {
+          document.getElementById('lb-overlay').classList.add('hidden');
+        }
+      } catch (err) {
+        if (target) target.textContent = `Nepodařilo se smazat: ${err.message}`;
+      }
+    }
+
+    async function saveMatchToChampionship() {
+      if (state.mode !== 'champ' || state.winner === null || matchSavedToChamp) return;
+      const statusEl = document.getElementById('save-champ-status');
+      const code = (state.champCode || 'TURNAJ-1').trim().toUpperCase();
+      const day = Math.min(Math.max(Number(state.champDay) || 1, 1), clampDays(state.champDays));
+      statusEl.textContent = 'Ukládám do Supabase...';
+
+      try {
+        await ensureChampionship(code, state.champName);
+
+        const ranked = [...state.players].map((p, idx) => ({
+          idx,
+          name: p.name,
+          sets: p.sets,
+          legs: p.legs,
+          scoreLeft: p.score,
+          darts: p.darts,
+          avg: p.darts > 0 ? Number(((p.scored / p.darts) * 3).toFixed(1)) : 0
+        })).sort((a, b) => (b.sets - a.sets) || (b.legs - a.legs) || (a.scoreLeft - b.scoreLeft) || (b.avg - a.avg));
+
+        const ptsTable = [10, 7, 5];
+
+        const qRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/championship_scores?championship_code=eq.${encodeURIComponent(code)}&day_number=eq.${day}&select=*`,
+          { headers: sbHeaders() }
+        );
+        if (!qRes.ok) throw new Error(await readSbError(qRes, 'Chyba čtení'));
+        const existing = await qRes.json();
+        const existingMap = new Map(existing.map(r => [r.player_name, r]));
+
+        const payload = ranked.map((r, pos) => {
+          const addPts = ptsTable[pos] ?? 3;
+          const prev = existingMap.get(r.name);
+          return {
+            championship_code: code,
+            day_number: day,
+            player_name: r.name,
+            points: (prev ? Number(prev.points) : 0) + addPts,
+            legs_won: (prev ? Number(prev.legs_won) : 0) + r.legs,
+            avg_sum: (prev ? Number(prev.avg_sum) : 0) + r.avg,
+            matches_played: (prev ? Number(prev.matches_played) : 0) + 1
+          };
+        });
+
+        const upRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/championship_scores?on_conflict=championship_code,day_number,player_name`,
+          {
+            method: 'POST',
+            headers: sbHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+            body: JSON.stringify(payload)
+          }
+        );
+        if (!upRes.ok) throw new Error(await readSbError(upRes, 'Chyba zápisu'));
+
+        matchSavedToChamp = true;
+        document.getElementById('btn-save-champ').disabled = true;
+        statusEl.textContent = `Uloženo do ${code} (Den ${day}/${state.champDays})!`;
+      } catch (err) {
+        statusEl.textContent = `Nepodařilo se uložit: ${err.message}`;
+      }
+    }
+
+    async function openLeaderboard(code, name, daysCount) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      activeLeaderboardCode = cleanCode;
+      activeLeaderboardName = name || 'Turnaj';
+      activeLeaderboardDays = clampDays(daysCount || 4);
+
+      const overlay = document.getElementById('lb-overlay');
+      const title = document.getElementById('lb-title');
+      const status = document.getElementById('lb-status');
+      const head = document.getElementById('lb-head');
+      const body = document.getElementById('lb-body');
+
+      overlay.classList.remove('hidden');
+      title.textContent = `${activeLeaderboardName} • ${cleanCode || 'BEZ KÓDU'}`;
+      body.innerHTML = '';
+
+      if (!cleanCode) {
+        status.textContent = 'Zadej kód turnaje.';
+        return;
+      }
+
+      status.textContent = 'Načítám výsledky ze Supabase...';
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/championship_scores?championship_code=eq.${encodeURIComponent(cleanCode)}&select=*`,
+          { headers: sbHeaders() }
+        );
+        if (!res.ok) throw new Error(await readSbError(res, 'HTTP'));
+        const rows = await res.json();
+
+        let maxDay = activeLeaderboardDays;
+        for (const r of rows) {
+          const dNum = Number(r.day_number) || 1;
+          if (dNum > maxDay) maxDay = Math.min(dNum, 10);
+        }
+
+        head.innerHTML = `<tr><th>#</th><th>Hráč</th>${Array.from({ length: maxDay }, (_, i) => `<th>D${i + 1}</th>`).join('')}<th>Celkem</th></tr>`;
+
+        const map = new Map();
+        for (const r of rows) {
+          const item = map.get(r.player_name) || { player: r.player_name, days: {}, total: 0 };
+          const pts = Number(r.points) || 0;
+          const dNum = Number(r.day_number) || 1;
+          item.days[dNum] = (item.days[dNum] || 0) + pts;
+          item.total += pts;
+          map.set(r.player_name, item);
+        }
+
+        const list = [...map.values()].sort((a, b) => b.total - a.total);
+        if (list.length === 0) {
+          status.textContent = 'Zatím žádné uložené výsledky.';
+          return;
+        }
+
+        status.textContent = `Počet hráčů: ${list.length} • ${maxDay} ${maxDay === 1 ? 'den' : maxDay < 5 ? 'dny' : 'dní'}`;
+        body.innerHTML = list.map((p, i) => `
+          <tr>
+            <td>${i + 1}.</td>
+            <td><strong>${escapeHtml(p.player)}</strong></td>
+            ${Array.from({ length: maxDay }, (_, d) => `<td>${p.days[d + 1] || 0}</td>`).join('')}
+            <td><strong>${p.total}</strong></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        status.textContent = `Chyba načítání: ${err.message}`;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* Setup UI */
+    function renderChampSelect() {
+      const sel = document.getElementById('champ-list');
+      const currentCode = (setupChampCode || '').trim().toUpperCase();
+      sel.innerHTML = '<option value="">— Vyber šampionát —</option>';
+      for (const c of knownChampionships) {
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = `${c.code} (${c.name})`;
+        sel.appendChild(opt);
+      }
+      if (knownChampionships.some(c => c.code === currentCode)) {
+        sel.value = currentCode;
+      }
+    }
+
+    function renderDaySelect() {
+      const sel = document.getElementById('champ-day');
+      setupChampDay = Math.min(Math.max(setupChampDay, 1), setupChampDays);
+      sel.innerHTML = '';
+      for (let d = 1; d <= setupChampDays; d++) {
+        const opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = `Den ${d}`;
+        sel.appendChild(opt);
+      }
+      sel.value = String(setupChampDay);
+      document.getElementById('setup-days').textContent = String(setupChampDays);
+    }
+
+    function renderSetupNames() {
+      document.getElementById('setup-count').textContent = String(setupNames.length);
+      const wrap = document.getElementById('setup-names');
+      wrap.innerHTML = '';
+      setupNames.forEach((name, idx) => {
+        const item = document.createElement('div');
+        item.className = 'setup-name-item';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = name;
+        input.maxLength = 16;
+        input.placeholder = `Hráč ${idx + 1}`;
+        input.addEventListener('input', (e) => { setupNames[idx] = e.target.value; });
+        item.appendChild(input);
+        if (setupNames.length > 2) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'setup-remove-btn';
+          del.textContent = '×';
+          del.addEventListener('click', () => { setupNames.splice(idx, 1); renderSetupNames(); });
+          item.appendChild(del);
+        }
+        wrap.appendChild(item);
+      });
+    }
+
+    function renderSetupOptions() {
+      document.getElementById('mode-casual').classList.toggle('active', setupMode === 'casual');
+      document.getElementById('mode-champ').classList.toggle('active', setupMode === 'champ');
+      document.getElementById('champ-box').classList.toggle('hidden', setupMode !== 'champ');
+      document.getElementById('champ-code').value = setupChampCode;
+      document.getElementById('champ-name').value = setupChampName;
+      renderChampSelect();
+      renderDaySelect();
+
+      document.getElementById('opt-301').classList.toggle('active', setupScore === 301);
+      document.getElementById('opt-501').classList.toggle('active', setupScore === 501);
+      document.getElementById('opt-double-out').classList.toggle('active', setupDoubleOut);
+      document.getElementById('opt-straight-out').classList.toggle('active', !setupDoubleOut);
+      document.getElementById('setup-sets').textContent = String(setupSetsToWin);
+      document.getElementById('setup-legs').textContent = String(setupLegsPerSet);
+      renderSetupNames();
+    }
+
+    function startNewGameFromMenu() {
+      const cleanedNames = setupNames.map((n, i) => (n || '').trim() || `Hráč ${i + 1}`);
+      setupNames = cleanedNames;
+      setupChampCode = (document.getElementById('champ-code').value || 'TURNAJ-1').trim().toUpperCase();
+      setupChampName = (document.getElementById('champ-name').value || 'Turnaj 1').trim();
+      setupChampDay = Math.min(Math.max(Number(document.getElementById('champ-day').value) || 1, 1), setupChampDays);
+
+      if (setupMode === 'champ') {
+        upsertLocalChampionship(setupChampCode, setupChampName, setupChampDays);
+      }
+
+      history = [];
+      nextMult = 1;
+      matchSavedToChamp = false;
+      const starter = randomStarterIndex(cleanedNames.length);
+      state = defaultState({
+        mode: setupMode,
+        champCode: setupChampCode,
+        champName: setupChampName,
+        champDays: setupChampDays,
+        champDay: setupChampDay,
+        startScore: setupScore,
+        doubleOut: setupDoubleOut,
+        setsToWin: setupSetsToWin,
+        legsPerSet: setupLegsPerSet,
+        names: cleanedNames,
+        legStarter: starter
+      });
+      state.inGame = true;
+      state.message = `Los určil: začíná ${state.players[starter].name}.`;
+      saveState();
+      showScreen();
+      render();
+    }
+
+    function openMenu() {
+      setupMode = state.mode;
+      setupChampCode = state.champCode;
+      setupChampName = state.champName;
+      setupChampDays = clampDays(state.champDays);
+      setupChampDay = Math.min(Math.max(Number(state.champDay) || 1, 1), setupChampDays);
+      setupScore = state.startScore;
+      setupDoubleOut = state.doubleOut;
+      setupSetsToWin = state.setsToWin;
+      setupLegsPerSet = state.legsPerSet;
+      setupNames = state.players.map((p, i) => p.name || `Hráč ${i + 1}`);
+      state.inGame = false;
+      state.winner = null;
+      state.legWinner = null;
+      state.legWonSet = false;
+      saveState();
+      renderSetupOptions();
+      showScreen();
+      renderWinnerOverlay();
+      if (setupMode === 'champ') fetchChampionshipsFromSupabase(true);
+    }
+
+    function showScreen() {
+      document.getElementById('setup-screen').classList.toggle('hidden', state.inGame);
+      document.getElementById('game-screen').classList.toggle('hidden', !state.inGame);
+    }
+
+    function renderWinnerOverlay() {
+      const overlay = document.getElementById('winner-overlay');
+      const trophy = document.getElementById('winner-trophy');
+      const subtitle = document.getElementById('winner-subtitle');
+      const nameEl = document.getElementById('winner-name');
+      const avgEl = document.getElementById('winner-avg');
+      const rightVal = document.getElementById('winner-right-val');
+      const rightLbl = document.getElementById('winner-right-lbl');
+      const againBtn = document.getElementById('btn-winner-again');
+      const champRow = document.getElementById('champ-save-row');
+      const saveBtn = document.getElementById('btn-save-champ');
+      const saveStatus = document.getElementById('save-champ-status');
+
+      if (!state.inGame || (state.winner === null && state.legWinner === null)) {
+        overlay.classList.add('hidden');
+        return;
+      }
+
+      if (state.winner !== null) {
+        const w = state.players[state.winner];
+        const avg = w.darts > 0 ? ((w.scored / w.darts) * 3).toFixed(1) : '0.0';
+        trophy.textContent = '🏆';
+        subtitle.textContent = `Vítěz zápasu (Leg ${state.legNumber})`;
+        nameEl.textContent = w.name;
+        avgEl.textContent = avg;
+        rightVal.textContent = String(w.darts);
+        rightLbl.textContent = 'Celkem šipek';
+        againBtn.textContent = 'Hrát znovu';
+        champRow.classList.toggle('hidden', state.mode !== 'champ');
+        saveBtn.disabled = matchSavedToChamp;
+        saveStatus.textContent = matchSavedToChamp
+          ? `Uloženo do ${state.champCode} (Den ${state.champDay}/${state.champDays}).`
+          : 'Výsledek ještě není uložen – klikni na „Uložit do turnaje“.';
+        overlay.classList.remove('hidden');
+        return;
+      }
+
+      const w = state.players[state.legWinner];
+      const avg = w.darts > 0 ? ((w.scored / w.darts) * 3).toFixed(1) : '0.0';
+      trophy.textContent = state.legWonSet ? '🔥' : '🎯';
+      subtitle.textContent = state.legWonSet
+        ? `Set vyhrán! (Sety: ${w.sets}/${state.setsToWin})`
+        : `Leg ${state.legNumber} vyhrán! (Legy: ${w.legs}/${state.legsPerSet})`;
+      nameEl.textContent = w.name;
+      avgEl.textContent = avg;
+      rightVal.textContent = `${w.sets} / ${w.legs}`;
+      rightLbl.textContent = 'Sety / Legy';
+      againBtn.textContent = 'Další leg';
+      champRow.classList.add('hidden');
+      saveStatus.textContent = '';
+      overlay.classList.remove('hidden');
+    }
+
+    function startNextLeg() {
+      history = [];
+      nextMult = 1;
+      state.legWinner = null;
+      state.legWonSet = false;
+      state.legNumber += 1;
+      state.legStarter = (state.legStarter + 1) % state.players.length;
+      state.active = state.legStarter;
+      state.players.forEach(p => { p.score = state.startScore; p.lastThreeDarts = []; });
+      state.turnStartScore = state.startScore;
+      state.turnDarts = [];
+      state.message = `Začíná ${state.players[state.active].name} (Leg ${state.legNumber}).`;
+      saveState();
+      render();
+    }
+
+    function recordPlayerDart(player, label) { player.lastThreeDarts = [...player.lastThreeDarts, label].slice(-3); }
+
+    function buildNumberButtons() {
+      const grid = document.getElementById('num-grid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 20; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'num-btn';
+        btn.textContent = String(i);
+        btn.addEventListener('click', () => throwNumber(i));
+        grid.appendChild(btn);
+      }
+    }
+
+    function toggleMult(m) {
+      if (state.winner !== null || state.legWinner !== null) return;
+      nextMult = nextMult === m ? 1 : m;
+      renderMults();
+      renderTurnLabel();
+    }
+
+    function addPlayer() {
+      pushHistory();
+      state.players.push(makePlayer(state.players.length, state.startScore));
+      state.message = '';
+      saveState();
+      render();
+    }
+
+    function removePlayer(index) {
+      if (state.players.length <= 2) return;
+      pushHistory();
+      state.players.splice(index, 1);
+      if (state.active >= state.players.length) state.active = 0;
+      if (state.legStarter >= state.players.length) state.legStarter = 0;
+      state.turnStartScore = state.players[state.active].score;
+      state.turnDarts = [];
+      state.winner = null;
+      state.legWinner = null;
+      nextMult = 1;
+      saveState();
+      render();
+    }
+
+    function renamePlayer(index, newName) {
+      state.players[index].name = newName.trim() || `Hráč ${index + 1}`;
+      saveState();
+      renderTurnLabel();
+    }
+
+    function throwNumber(base) {
+      if (state.winner !== null || state.legWinner !== null) return;
+      let mult = nextMult;
+      if (base === 0) mult = 1;
+      if (base === 25 && mult === 3) {
+        state.message = '25 nemá TRIPLE – vyber DOUBLE nebo číslo znovu.';
+        render();
+        return;
+      }
+
+      pushHistory();
+      const activeIdx = state.active;
+      const p = state.players[activeIdx];
+      const value = base * mult;
+      const prefix = base === 0 ? '' : (mult === 3 ? 'T' : mult === 2 ? 'D' : '');
+      const label = base === 0 ? '0' : `${prefix}${base}`;
+      const nextScore = p.score - value;
+
+      state.turnDarts.push({ label, value, mult });
+      recordPlayerDart(p, label);
+      p.darts += 1;
+      state.message = '';
+      nextMult = 1;
+
+      const isWin = state.doubleOut ? (nextScore === 0 && mult === 2) : (nextScore === 0);
+      if (isWin) {
+        p.score = 0;
+        p.scored += value;
+        p.legs += 1;
+        let wonSet = false;
+        if (p.legs >= state.legsPerSet) {
+          p.sets += 1;
+          wonSet = true;
+          state.players.forEach(pl => { pl.legs = 0; });
+        }
+        if (p.sets >= state.setsToWin) {
+          state.winner = activeIdx;
+          state.legWinner = null;
+          state.legWonSet = false;
+          matchSavedToChamp = false;
+          state.message = `${p.name} vyhrál celý zápas!`;
+        } else {
+          state.legWinner = activeIdx;
+          state.legWonSet = wonSet;
+          state.message = wonSet ? `${p.name} vyhrál set!` : `${p.name} vyhrál leg!`;
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      const isBust = state.doubleOut ? (nextScore < 0 || nextScore === 1 || (nextScore === 0 && mult !== 2)) : (nextScore < 0);
+      if (isBust) {
+        state.message = `BUST! ${p.name} se vrací na ${state.turnStartScore}.`;
+        p.score = state.turnStartScore;
+        endTurn();
+        return;
+      }
+
+      p.score = nextScore;
+      p.scored += value;
+      if (state.turnDarts.length === 3) endTurn();
+      else { saveState(); render(); }
+    }
+
+    function endTurn() {
+      state.active = (state.active + 1) % state.players.length;
+      state.turnStartScore = state.players[state.active].score;
+      state.turnDarts = [];
+      nextMult = 1;
+      saveState();
+      render();
+    }
+
+    function pushHistory() {
+      history.push(JSON.stringify(state));
+      if (history.length > 200) history.shift();
+    }
+
+    function undo() {
+      if (history.length === 0) return;
+      state = JSON.parse(history.pop());
+      nextMult = 1;
+      saveState();
+      render();
+    }
+
+    function resetGame() {
+      const names = state.players.map((p, i) => p.name || `Hráč ${i + 1}`);
+      const starter = randomStarterIndex(names.length);
+      history = [];
+      nextMult = 1;
+      matchSavedToChamp = false;
+      state = defaultState({
+        mode: state.mode,
+        champCode: state.champCode,
+        champName: state.champName,
+        champDays: state.champDays,
+        champDay: state.champDay,
+        startScore: state.startScore,
+        doubleOut: state.doubleOut,
+        setsToWin: state.setsToWin,
+        legsPerSet: state.legsPerSet,
+        names,
+        legStarter: starter
+      });
+      state.inGame = true;
+      state.message = `Nový zápas – los určil, že začíná ${state.players[starter].name}.`;
+      saveState();
+      render();
+    }
+
+    function renderMults() {
+      document.getElementById('btn-double').classList.toggle('active', nextMult === 2);
+      document.getElementById('btn-triple').classList.toggle('active', nextMult === 3);
+    }
+
+    function renderTurnLabel() {
+      const el = document.getElementById('turn-label');
+      if (state.winner !== null) el.textContent = `Vítěz: ${state.players[state.winner].name}`;
+      else {
+        const activeName = state.players[state.active].name;
+        const multText = nextMult === 2 ? ' [DOUBLE]' : nextMult === 3 ? ' [TRIPLE]' : '';
+        el.textContent = `Na tahu: ${activeName}${multText}`;
+      }
+    }
+
+    function renderCheckout() {
+      const box = document.getElementById('checkout-box');
+      const label = document.getElementById('checkout-label');
+      const combo = document.getElementById('checkout-combo');
+      if (state.winner !== null || state.legWinner !== null) { box.classList.remove('show'); return; }
+      const p = state.players[state.active];
+      const rem = 3 - state.turnDarts.length;
+      const route = state.doubleOut ? DOUBLE_CHECKOUTS[p.score] : getStraightCheckout(p.score, rem);
+      const fallback = state.doubleOut ? route : getStraightCheckout(p.score, 3);
+      if (route && (!state.doubleOut || route.length <= rem)) {
+        label.textContent = `Zavření (${p.score}):`;
+        combo.textContent = route.join(' • ');
+        box.classList.add('show');
+      } else if (fallback && p.score >= (state.doubleOut ? 2 : 1) && p.score <= (state.doubleOut ? 170 : 180)) {
+        label.textContent = `Zavření (${p.score}):`;
+        combo.textContent = `Příští kolo (${fallback.join(' • ')})`;
+        box.classList.add('show');
+      } else box.classList.remove('show');
+    }
+
+    function render() {
+      const modeText = state.doubleOut ? 'Double Out' : 'Bez doublu';
+      document.getElementById('game-title').textContent = `Šipky ${state.startScore} (${modeText})`;
+      const champPart = state.mode === 'champ' ? ` • ${state.champCode} (Den ${state.champDay}/${state.champDays})` : '';
+      document.getElementById('game-format-sub').textContent =
+        `Leg ${state.legNumber} • Na ${state.setsToWin} ${state.setsToWin === 1 ? 'set' : state.setsToWin < 5 ? 'sety' : 'setů'} • ${state.legsPerSet} ${state.legsPerSet === 1 ? 'leg' : state.legsPerSet < 5 ? 'legy' : 'legů'} v setu${champPart}`;
+      document.getElementById('btn-open-lb-game').classList.toggle('hidden', state.mode !== 'champ');
+
+      const wrap = document.getElementById('players');
+      wrap.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'player' + (state.active === idx && state.winner === null && state.legWinner === null ? ' active' : '');
+        if (state.players.length > 2) {
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'remove-p'; del.textContent = '×';
+          del.addEventListener('click', () => removePlayer(idx));
+          card.appendChild(del);
+        }
+        if (idx === state.legStarter) {
+          const badge = document.createElement('div');
+          badge.className = 'p-starter-badge'; badge.textContent = 'Začínal leg';
+          card.appendChild(badge);
+        }
+        const input = document.createElement('input');
+        input.className = 'p-name-input'; input.value = p.name; input.maxLength = 16;
+        input.addEventListener('change', (e) => renamePlayer(idx, e.target.value));
+        card.appendChild(input);
+
+        const score = document.createElement('div');
+        score.className = 'p-score'; score.textContent = String(p.score);
+        card.appendChild(score);
+
+        const sl = document.createElement('div');
+        sl.className = 'p-sets-legs'; sl.textContent = `Sety: ${p.sets}/${state.setsToWin} • Legy: ${p.legs}/${state.legsPerSet}`;
+        card.appendChild(sl);
+
+        const avgVal = p.darts > 0 ? ((p.scored / p.darts) * 3).toFixed(1) : '0.0';
+        const avg = document.createElement('div');
+        avg.className = 'p-avg'; avg.textContent = `Průměr: ${avgVal}`;
+        card.appendChild(avg);
+
+        const lastRow = document.createElement('div');
+        lastRow.className = 'p-last-darts';
+        const lastThree = p.lastThreeDarts || [];
+        for (let i = 0; i < 3; i++) {
+          const pill = document.createElement('span');
+          pill.className = 'p-dart-pill'; pill.textContent = lastThree[i] ?? '-';
+          lastRow.appendChild(pill);
+        }
+        card.appendChild(lastRow);
+        wrap.appendChild(card);
+      });
+
+      renderTurnLabel(); renderMults(); renderCheckout(); renderWinnerOverlay();
+      document.getElementById('status').textContent = state.message;
+      for (let i = 0; i < 3; i++) document.getElementById(`d${i}`).textContent = state.turnDarts[i] ? state.turnDarts[i].label : '-';
+    }
+
+    /* Events */
+    document.getElementById('mode-casual').addEventListener('click', () => { setupMode = 'casual'; renderSetupOptions(); });
+    document.getElementById('mode-champ').addEventListener('click', () => {
+      setupMode = 'champ';
+      renderSetupOptions();
+      fetchChampionshipsFromSupabase(true);
+    });
+    document.getElementById('btn-refresh-champs').addEventListener('click', () => fetchChampionshipsFromSupabase(false));
+    document.getElementById('btn-new-champ').addEventListener('click', createNewChampionshipInMenu);
+    document.getElementById('champ-list').addEventListener('change', (e) => {
+      const code = e.target.value;
+      if (!code) return;
+      const found = knownChampionships.find(c => c.code === code);
+      setupChampCode = code;
+      setupChampName = found?.name || code;
+      setupChampDays = clampDays(found?.days || 4);
+      setupChampDay = 1;
+      document.getElementById('champ-code').value = setupChampCode;
+      document.getElementById('champ-name').value = setupChampName;
+      renderDaySelect();
+      document.getElementById('champ-status-hint').textContent = `Vybrán šampionát ${setupChampCode}.`;
+    });
+
+    document.getElementById('btn-days-minus').addEventListener('click', () => { if (setupChampDays > 1) { setupChampDays -= 1; renderDaySelect(); } });
+    document.getElementById('btn-days-plus').addEventListener('click', () => { if (setupChampDays < 10) { setupChampDays += 1; renderDaySelect(); } });
+    document.getElementById('champ-day').addEventListener('change', (e) => { setupChampDay = Number(e.target.value) || 1; });
+
+    document.getElementById('btn-reset-champ-menu').addEventListener('click', () => {
+      const code = document.getElementById('champ-code').value || setupChampCode;
+      resetChampionship(code, 'champ-status-hint');
+    });
+    document.getElementById('btn-delete-champ-menu').addEventListener('click', () => {
+      const code = document.getElementById('champ-code').value || setupChampCode;
+      deleteChampionship(code, 'champ-status-hint');
+    });
+
+    document.getElementById('btn-open-lb-menu').addEventListener('click', () => openLeaderboard(document.getElementById('champ-code').value, document.getElementById('champ-name').value, setupChampDays));
+    document.getElementById('btn-open-lb-game').addEventListener('click', () => openLeaderboard(state.champCode, state.champName, state.champDays));
+    document.getElementById('btn-winner-lb').addEventListener('click', () => openLeaderboard(state.champCode, state.champName, state.champDays));
+    document.getElementById('btn-save-champ').addEventListener('click', saveMatchToChampionship);
+    document.getElementById('btn-lb-refresh').addEventListener('click', () => openLeaderboard(activeLeaderboardCode || state.champCode || document.getElementById('champ-code').value, activeLeaderboardName, activeLeaderboardDays));
+    document.getElementById('btn-lb-reset').addEventListener('click', () => resetChampionship(activeLeaderboardCode || state.champCode, 'lb-status'));
+    document.getElementById('btn-lb-close').addEventListener('click', () => document.getElementById('lb-overlay').classList.add('hidden'));
+
+    document.getElementById('opt-301').addEventListener('click', () => { setupScore = 301; renderSetupOptions(); });
+    document.getElementById('opt-501').addEventListener('click', () => { setupScore = 501; renderSetupOptions(); });
+    document.getElementById('opt-double-out').addEventListener('click', () => { setupDoubleOut = true; renderSetupOptions(); });
+    document.getElementById('opt-straight-out').addEventListener('click', () => { setupDoubleOut = false; renderSetupOptions(); });
+    document.getElementById('btn-sets-minus').addEventListener('click', () => { if (setupSetsToWin > 1) { setupSetsToWin -= 1; renderSetupOptions(); } });
+    document.getElementById('btn-sets-plus').addEventListener('click', () => { setupSetsToWin += 1; renderSetupOptions(); });
+    document.getElementById('btn-legs-minus').addEventListener('click', () => { if (setupLegsPerSet > 1) { setupLegsPerSet -= 1; renderSetupOptions(); } });
+    document.getElementById('btn-legs-plus').addEventListener('click', () => { setupLegsPerSet += 1; renderSetupOptions(); });
+    document.getElementById('btn-setup-minus').addEventListener('click', () => { if (setupNames.length > 2) { setupNames.pop(); renderSetupNames(); } });
+    document.getElementById('btn-setup-plus').addEventListener('click', () => { setupNames.push(`Hráč ${setupNames.length + 1}`); renderSetupNames(); });
+    document.getElementById('btn-start-game').addEventListener('click', startNewGameFromMenu);
+
+    document.getElementById('btn-add-player').addEventListener('click', addPlayer);
+    document.getElementById('btn-reset').addEventListener('click', resetGame);
+    document.getElementById('btn-menu').addEventListener('click', openMenu);
+    document.getElementById('btn-double').addEventListener('click', () => toggleMult(2));
+    document.getElementById('btn-triple').addEventListener('click', () => toggleMult(3));
+    document.getElementById('btn-undo').addEventListener('click', undo);
+    document.getElementById('btn-25').addEventListener('click', () => throwNumber(25));
+    document.getElementById('btn-0').addEventListener('click', () => throwNumber(0));
+
+    document.getElementById('btn-winner-again').addEventListener('click', () => { if (state.winner !== null) resetGame(); else startNextLeg(); });
+    document.getElementById('btn-winner-menu').addEventListener('click', openMenu);
+
+    buildNumberButtons();
+    renderSetupOptions();
+    showScreen();
+    render();
+  </script>
+</body>
+</html>
