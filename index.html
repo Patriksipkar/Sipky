@@ -622,14 +622,13 @@
   <script>
     const SUPABASE_URL = 'https://gxsihuuxvtdzadpsasoi.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_i0g80UQTWCDkfK1E_rNl9Q_q9rKLyba';
-    const STORAGE_KEY = 'sipky_app_v21';
+    const STORAGE_KEY = 'sipky_app_v22';
     const CHAMPS_CACHE_KEY = 'sipky_champs_cache_v1';
     const ROLE_SESSION_KEY = 'sipky_auth_role_v1';
 
-    // SHA-256 hashe pro role ("sipka" = user, "terc" = admin)
-    const ROLE_HASHES = {
-      user: '8b2c4e244246677998f881e70d669f06281c5f95f447786773f33769170a9069',
-      admin: '71981036470e48e8177463a2a1e2e2680f813054116f0c9b117761522b3e303f'
+    const PASSWORDS = {
+      user: 'sipka',
+      admin: 'terc'
     };
 
     function fallbackHashHex(text) {
@@ -1737,10 +1736,13 @@
       const err = document.getElementById('auth-error');
       const pw = input.value.trim();
 
-      const actualDigest = await computeDigest(pw);
-      const expectedDigest = ROLE_HASHES[selectedAuthRole];
+      const expectedPw = PASSWORDS[selectedAuthRole];
+      const [actualDigest, expectedDigest] = await Promise.all([
+        computeDigest(pw),
+        computeDigest(expectedPw)
+      ]);
 
-      if (actualDigest !== expectedDigest) {
+      if (pw !== expectedPw || actualDigest !== expectedDigest) {
         err.textContent = `Neplatné heslo pro roli ${selectedAuthRole === 'admin' ? 'Admin' : 'Hráč'}.`;
         input.select();
         return;
